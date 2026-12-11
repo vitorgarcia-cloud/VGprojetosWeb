@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LanguageProvider } from './i18n/LanguageContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import WhatsAppButton from './components/common/WhatsAppButton';
@@ -38,23 +39,25 @@ export default function App() {
   };
 
   return (
-    <div className="app-wrapper">
-      {/* Canvas Global de Partículas Conectadas */}
-      <ParticleCanvas />
+    <LanguageProvider>
+      <div className="app-wrapper">
+        {/* Canvas Global de Partículas Conectadas */}
+        <ParticleCanvas />
 
-      {/* Barra de Navegação Padrão */}
-      <Navbar activePage={activePage} onNavigate={handleNavigate} />
+        {/* Barra de Navegação Padrão */}
+        <Navbar activePage={activePage} onNavigate={handleNavigate} />
 
-      {/* Conteúdo Dinâmico da Página */}
-      <main className="main-content">
-        {renderActivePage()}
-      </main>
+        {/* Conteúdo Dinâmico da Página */}
+        <main className="main-content">
+          {renderActivePage()}
+        </main>
 
-      {/* Botão Flutuante do WhatsApp (visível em todas as páginas, exceto na página dos clientes) */}
-      {activePage !== 'projetos-clientes' && <WhatsAppButton />}
+        {/* Botão Flutuante do WhatsApp (visível em todas as páginas, exceto na página dos clientes) */}
+        {activePage !== 'projetos-clientes' && <WhatsAppButton />}
 
-      {/* Rodapé Padrão */}
-      <Footer onNavigate={handleNavigate} />
-    </div>
+        {/* Rodapé Padrão */}
+        <Footer onNavigate={handleNavigate} />
+      </div>
+    </LanguageProvider>
   );
 }

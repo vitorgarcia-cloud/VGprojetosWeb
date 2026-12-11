@@ -1,10 +1,11 @@
-import { companyData } from '../data/companyData';
-import { servicesData } from '../data/servicesData';
+import { useLanguage } from '../i18n/LanguageContext';
 import ServiceCard from '../components/common/ServiceCard';
 import ClientsCarousel from '../components/common/ClientsCarousel';
 import './Services.css';
 
 export default function Services({ onNavigate }) {
+  const { t, company, services } = useLanguage();
+
   return (
     <div className="services-page fade-in">
       {/* Topo / Apresentação Institucional da Empresa */}
@@ -12,10 +13,10 @@ export default function Services({ onNavigate }) {
         <div className="container services-hero-container">
           <div className="services-hero-top">
             <h1 className="services-page-title">
-              Nossos Serviços Especializados
+              {t.services.heroTitle}
             </h1>
             <p className="services-company-description">
-              {companyData.aboutDescription}
+              {company.aboutDescription}
             </p>
           </div>
 
@@ -23,22 +24,22 @@ export default function Services({ onNavigate }) {
             <div className="pillar-item pillar-item-blue">
               <span className="pillar-num">01</span>
               <div className="pillar-text">
-                <h4>Modelagem Paramétrica</h4>
-                <p>Modelos 3D precisos e estruturados para edição rápida.</p>
+                <h4>{t.services.pillars[0].title}</h4>
+                <p>{t.services.pillars[0].desc}</p>
               </div>
             </div>
             <div className="pillar-item pillar-item-red">
               <span className="pillar-num">02</span>
               <div className="pillar-text">
-                <h4>Rigor Normativo</h4>
-                <p>Desenhos 2D e tolerâncias conforme normas ABNT / ISO.</p>
+                <h4>{t.services.pillars[1].title}</h4>
+                <p>{t.services.pillars[1].desc}</p>
               </div>
             </div>
             <div className="pillar-item pillar-item-green">
               <span className="pillar-num">03</span>
               <div className="pillar-text">
-                <h4>Zero Retrabalho</h4>
-                <p>Compatibilização prévia para montagem sem falhas.</p>
+                <h4>{t.services.pillars[2].title}</h4>
+                <p>{t.services.pillars[2].desc}</p>
               </div>
             </div>
           </div>
@@ -50,16 +51,16 @@ export default function Services({ onNavigate }) {
         <div className="container">
           <div className="grid-section-header">
             <div>
-              <span className="badge">Catálogo Completo</span>
-              <h2>Soluções Técnicas Sob Demanda</h2>
+              <span className="badge">{t.services.catalogBadge}</span>
+              <h2>{t.services.catalogTitle}</h2>
             </div>
             <p className="grid-hint">
-              Passe o mouse sobre os cards para visualizar detalhes do serviço ou clique em "Ver Exemplo" para ir ao caso prático.
+              {t.services.gridHint}
             </p>
           </div>
 
           <div className="services-grid-4-container">
-            {servicesData.map((service) => (
+            {services.map((service) => (
               <ServiceCard
                 key={service.id}
                 service={service}
@@ -73,8 +74,6 @@ export default function Services({ onNavigate }) {
           <div className="clients-examples">
             <ClientsCarousel onNavigate={onNavigate} />
           </div>
-
-    
         </div>
       </section>
     </div>

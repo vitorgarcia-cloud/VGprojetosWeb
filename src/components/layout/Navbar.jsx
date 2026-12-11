@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
+import LanguageSwitcher from '../common/LanguageSwitcher';
 import './Navbar.css';
 
 export default function Navbar({ activePage, onNavigate }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t } = useLanguage();
 
   const handleNavClick = (pageId, e) => {
     e.preventDefault();
@@ -12,9 +15,9 @@ export default function Navbar({ activePage, onNavigate }) {
   };
 
   const navItems = [
-    { id: 'inicio', label: 'INÍCIO' },
-    { id: 'servicos', label: 'SERVIÇOS' },
-    { id: 'contato', label: 'CONTATOS' },
+    { id: 'inicio', label: t.navbar.nav.inicio },
+    { id: 'servicos', label: t.navbar.nav.servicos },
+    { id: 'contato', label: t.navbar.nav.contato },
   ];
 
   return (
@@ -25,7 +28,7 @@ export default function Navbar({ activePage, onNavigate }) {
           href="#inicio"
           className="navbar-logo"
           onClick={(e) => handleNavClick('inicio', e)}
-          title="VG Projetos - Página Inicial"
+          title={t.navbar.homeTitle}
         >
           <div className="logo-placeholder">
             <div className="logo-img-box">
@@ -64,23 +67,29 @@ export default function Navbar({ activePage, onNavigate }) {
             className="btn btn-secondary btn-nav-cta"
             onClick={(e) => handleNavClick('contato', e)}
           >
-            Orçamento
+            {t.navbar.ctaDesktop}
           </button>
         </div>
 
-        {/* Botão Mobile Hamburger */}
+        {/* Controles Mobile (Canto Superior Direito): Seletor de Idioma + Hamburger */}
         <div className="mobile-controls">
+          <LanguageSwitcher compact />
           <button
             type="button"
             className={`mobile-toggle ${mobileMenuOpen ? 'open' : ''}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Abrir Menu"
+            aria-label={t.navbar.openMenuAria}
           >
             <span className="toggle-bar"></span>
             <span className="toggle-bar"></span>
             <span className="toggle-bar"></span>
           </button>
         </div>
+      </div>
+
+      {/* Seletor de Idioma Fixo no Cantinho Direito Superior (Exclusivo Desktop) */}
+      <div className="navbar-desktop-lang-corner">
+        <LanguageSwitcher desktopCorner />
       </div>
 
       {/* Menu Mobile Dropdown */}
@@ -104,7 +113,7 @@ export default function Navbar({ activePage, onNavigate }) {
                 className="btn btn-primary"
                 onClick={(e) => handleNavClick('contato', e)}
               >
-                Faça seu Orçamento
+                {t.navbar.ctaMobile}
               </button>
             </li>
           </ul>

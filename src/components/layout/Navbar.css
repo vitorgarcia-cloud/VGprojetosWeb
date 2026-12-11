@@ -143,10 +143,28 @@
   font-size: 0.78rem;
 }
 
+/* Seletor de idioma bem no cantinho direito no Desktop */
+.navbar-desktop-lang-corner {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  height: 50px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 769px) and (max-width: 1320px) {
+  .navbar-container {
+    padding-right: 92px;
+  }
+}
+
 /* Mobile */
 .mobile-controls {
   display: none;
   align-items: center;
+  gap: 14px;
 }
 
 .mobile-toggle {
@@ -175,7 +193,8 @@
 
 @media (max-width: 768px) {
   .navbar-nav,
-  .navbar-action {
+  .navbar-action,
+  .navbar-desktop-lang-corner {
     display: none;
   }
 

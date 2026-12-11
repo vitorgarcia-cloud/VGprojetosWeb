@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 import './ServiceCard.css';
 
 export default function ServiceCard({ service, onSelect, onViewExample }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { t } = useLanguage();
 
   const handleCardClick = (e) => {
     // No mobile, o primeiro clique expande o card para mostrar a descrição e o botão
@@ -49,9 +51,9 @@ export default function ServiceCard({ service, onSelect, onViewExample }) {
               type="button"
               className="btn-card-example"
               onClick={handleViewExampleClick}
-              title={`Ver estudo de caso e exemplo prático de ${service.title}`}
+              title={`${t.serviceCard.viewExampleTitlePrefix} ${service.title}`}
             >
-              Ver Exemplo
+              {t.serviceCard.viewExample}
             </button>
           </div>
         </div>

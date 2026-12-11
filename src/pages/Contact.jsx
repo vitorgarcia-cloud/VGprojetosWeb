@@ -1,8 +1,10 @@
-import { companyData } from '../data/companyData';
+import { useLanguage } from '../i18n/LanguageContext';
 import ContactForm from '../components/contact/ContactForm';
 import './Contact.css';
 
 export default function Contact() {
+  const { t, company } = useLanguage();
+
   const handleScrollDown = () => {
     const nextSection = document.querySelector('.contact-content-section');
     if (nextSection) {
@@ -15,9 +17,9 @@ export default function Contact() {
       <section className="contact-hero">
         <div className="container contact-hero-container">
           <div className="contact-hero-content">
-            <h1 className="contact-title">Solicite seu Orçamento Técnico</h1>
+            <h1 className="contact-title">{t.contact.heroTitle}</h1>
             <p className="contact-subtitle">
-              Preencha os dados do seu projeto ou entre em contato direto pelos nossos canais corporativos. Retornamos com análise preliminar em até 24h.
+              {t.contact.heroSubtitle}
             </p>
           </div>
 
@@ -27,8 +29,8 @@ export default function Contact() {
               type="button"
               className="scroll-down-arrow-btn"
               onClick={handleScrollDown}
-              aria-label="Rolar para formulário de contato"
-              title="Rolar para formulário de contato"
+              aria-label={t.contact.scrollAria}
+              title={t.contact.scrollAria}
             >
               <svg width="22" height="18" viewBox="0 0 24 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                 <path d="M3.5 4.8C2.5 4.8 1.9 6 2.5 6.9L10.8 17.5C11.3 18.2 12.7 18.2 13.2 17.5L21.5 6.9C22.1 6 21.5 4.8 20.5 4.8H3.5Z" />
@@ -51,11 +53,11 @@ export default function Contact() {
                   </svg>
                 </div>
                 <div>
-                  <h4>E-mail Comercial</h4>
-                  <a href={`mailto:${companyData.email}`} className="info-card-link">
-                    {companyData.email}
+                  <h4>{t.contact.emailTitle}</h4>
+                  <a href={`mailto:${company.email}`} className="info-card-link">
+                    {company.email}
                   </a>
-                  <span className="info-card-sub">Envio de arquivos e memoriais</span>
+                  <span className="info-card-sub">{t.contact.emailSub}</span>
                 </div>
               </div>
 
@@ -66,40 +68,37 @@ export default function Contact() {
                   </svg>
                 </div>
                 <div>
-                  <h4>Telefone & WhatsApp</h4>
-                  <p className="info-card-link">{companyData.phone}</p>
-                  <span className="info-card-sub">{companyData.workingHours}</span>
+                  <h4>{t.contact.phoneTitle}</h4>
+                  <p className="info-card-link">{company.phone}</p>
+                  <span className="info-card-sub">{company.workingHours}</span>
                 </div>
               </div>
 
               <div className="info-card">
                 <div className="info-card-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M2 12h20" />
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                   </svg>
                 </div>
                 <div>
-                  <h4>Localização & Atendimento</h4>
-                  <p className="info-card-link">{companyData.location}</p>
-                  <span className="info-card-sub">Atendimento 100% online em nível nacional</span>
+                  <h4>{t.contact.coverageTitle}</h4>
+                  <p className="info-card-link">{company.location}</p>
+                  <span className="info-card-sub">{company.locationSub}</span>
                 </div>
               </div>
             </div>
 
             {/* Fluxo de Atendimento */}
             <div className="workflow-box">
-              <h4>Como Funciona o Orçamento</h4>
+              <h4>{t.contact.workflowTitle}</h4>
               <ol className="workflow-steps">
-                <li>
-                  <strong>1. Envio da Demanda:</strong> Você nos detalha sua necessidade, formatos desejados e prazos.
-                </li>
-                <li>
-                  <strong>2. Avaliação de Viabilidade:</strong> Analisamos a complexidade geométrica e normas aplicáveis.
-                </li>
-                <li>
-                  <strong>3. Proposta & Início:</strong> Apresentamos cronograma claro e orçamento sem surpresas.
-                </li>
+                {t.contact.workflowSteps.map((step, index) => (
+                  <li key={index}>
+                    <strong>{step.strong}</strong> {step.text}
+                  </li>
+                ))}
               </ol>
             </div>
           </div>

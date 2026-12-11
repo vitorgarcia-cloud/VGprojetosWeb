@@ -1,10 +1,10 @@
-import { useEffect, useState, useRef } from 'react';
-import { clientsProjectsData } from '../data/clientProjectsData';
+import { useEffect, useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { ClientLogo } from '../components/common/ClientsCarousel';
 import './ClientProjects.css';
 
 // Componente de Imagem Técnica (Desktop)
-function ProjectImagePlaceholder({ type, imageInfo }) {
+function ProjectImagePlaceholder({ type, imageInfo, t }) {
   const isBefore = type === 'before';
   const imageUrl = imageInfo?.url || imageInfo?.image;
 
@@ -12,7 +12,7 @@ function ProjectImagePlaceholder({ type, imageInfo }) {
     <div className={`project-image-card ${isBefore ? 'image-before' : 'image-after'}`}>
       <div className="image-card-header">
         <span className={`image-tag ${isBefore ? 'tag-before' : 'tag-after'}`}>
-          {isBefore ? 'ANTES' : 'DEPOIS'}
+          {imageInfo?.tag || (isBefore ? t.projects.tagBefore : t.projects.tagAfter)}
         </span>
         <span className="cad-blueprint-indicator">CAD IMG REF# </span>
       </div>
@@ -21,7 +21,7 @@ function ProjectImagePlaceholder({ type, imageInfo }) {
         {imageUrl ? (
           <img
             src={imageUrl}
-            alt={imageInfo.title || (isBefore ? 'Antes' : 'Depois')}
+            alt={imageInfo.title || (isBefore ? t.projects.tagBefore : t.projects.tagAfter)}
             className="project-real-image"
           />
         ) : (
@@ -33,7 +33,9 @@ function ProjectImagePlaceholder({ type, imageInfo }) {
                   <rect x="25" y="25" width="70" height="70" stroke="var(--logo-red)" strokeWidth="1.5" strokeDasharray="4 4" />
                   <path d="M25 25L95 95M95 25L25 95" stroke="var(--logo-red)" strokeWidth="1.2" strokeOpacity="0.5" />
                   <circle cx="60" cy="60" r="18" stroke="var(--logo-red)" strokeWidth="1.5" />
-                  <text x="60" y="112" textAnchor="middle" fill="var(--logo-red)" fontSize="9" fontFamily="monospace">INTERFERÊNCIA / ERRO</text>
+                  <text x="60" y="112" textAnchor="middle" fill="var(--logo-red)" fontSize="9" fontFamily="monospace">
+                    {t.projects.svgErrorText}
+                  </text>
                 </svg>
               ) : (
                 <svg viewBox="0 0 120 120" className="cad-icon-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -41,14 +43,16 @@ function ProjectImagePlaceholder({ type, imageInfo }) {
                   <line x1="60" y1="20" x2="60" y2="100" stroke="var(--logo-green)" strokeWidth="1.2" strokeDasharray="3 2" />
                   <line x1="25" y1="40" x2="95" y2="80" stroke="var(--logo-green)" strokeWidth="1" strokeOpacity="0.4" />
                   <circle cx="60" cy="60" r="12" fill="none" stroke="var(--text-primary)" strokeWidth="1.4" />
-                  <text x="60" y="115" textAnchor="middle" fill="var(--logo-green)" fontSize="9" fontFamily="monospace">MODELO APROVADO ISO</text>
+                  <text x="60" y="115" textAnchor="middle" fill="var(--logo-green)" fontSize="9" fontFamily="monospace">
+                    {t.projects.svgApprovedText}
+                  </text>
                 </svg>
               )}
             </div>
 
             <div className="image-placeholder-info">
-              <span className="image-placeholder-label">Espaço para Imagem / Print 3D</span>
-              <span className="image-placeholder-dims">(Substituir com arquivo de imagem)</span>
+              <span className="image-placeholder-label">{t.projects.placeholderLabel}</span>
+              <span className="image-placeholder-dims">{t.projects.placeholderDims}</span>
             </div>
           </>
         )}
@@ -63,8 +67,8 @@ function ProjectImagePlaceholder({ type, imageInfo }) {
 }
 
 // Componente de Imagens Antes & Depois com Setinhas Simples (Mobile & Tablet)
-function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
-  const [activeView, setActiveView] = useState('before'); // 'before' | 'after'
+function BeforeAfterSimpleMobile({ beforeImage, afterImage, t }) {
+  const [activeView, setActiveView] = useState('before');
 
   const beforeUrl = beforeImage?.url || beforeImage?.image;
   const afterUrl = afterImage?.url || afterImage?.image;
@@ -79,11 +83,10 @@ function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
 
   return (
     <div className={`before-after-simple-card ${isBefore ? 'shadow-before-active' : 'shadow-after-active'}`}>
-      {/* Barra Superior com Status e Controle por Setinhas */}
       <div className="simple-card-header">
         <div className="simple-status-badge">
           <span className={`image-tag ${isBefore ? 'tag-before' : 'tag-after'}`}>
-            {isBefore ? 'ANTES' : 'DEPOIS'}
+            {currentImageInfo?.tag || (isBefore ? t.projects.tagBefore : t.projects.tagAfter)}
           </span>
           <span className="simple-step-indicator">
             {isBefore ? '1 / 2' : '2 / 2'}
@@ -91,9 +94,7 @@ function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
         </div>
       </div>
 
-      {/* Canvas da Imagem no mesmo lugar com setinhas flutuantes */}
       <div className="simple-canvas-wrapper" onClick={toggleView}>
-        {/* Setinha Flutuante Esquerda */}
         <button
           type="button"
           className="simple-floating-arrow arrow-left"
@@ -101,7 +102,7 @@ function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
             e.stopPropagation();
             toggleView();
           }}
-          aria-label="Imagem Anterior"
+          aria-label={t.projects.prevImageAria}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
             <polyline points="15 18 9 12 15 6" />
@@ -111,7 +112,7 @@ function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
         {currentUrl ? (
           <img
             src={currentUrl}
-            alt={currentImageInfo?.title || (isBefore ? 'Antes' : 'Depois')}
+            alt={currentImageInfo?.title || (isBefore ? t.projects.tagBefore : t.projects.tagAfter)}
             className={`simple-canvas-img ${isBefore ? 'img-red-shadow' : 'img-green-shadow'}`}
           />
         ) : (
@@ -134,7 +135,6 @@ function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
           </div>
         )}
 
-        {/* Setinha Flutuante Direita */}
         <button
           type="button"
           className="simple-floating-arrow arrow-right"
@@ -142,7 +142,7 @@ function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
             e.stopPropagation();
             toggleView();
           }}
-          aria-label="Próxima Imagem"
+          aria-label={t.projects.nextImageAria}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
             <polyline points="9 18 15 12 9 6" />
@@ -150,12 +150,13 @@ function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
         </button>
       </div>
 
-      {/* Legenda da Imagem */}
       <div className="simple-card-caption">
-        <h5 className="simple-caption-title">{currentImageInfo?.title || (isBefore ? 'Situação Prévia' : 'Solução Executada')}</h5>
+        <h5 className="simple-caption-title">
+          {currentImageInfo?.title || (isBefore ? t.projects.fallbackBeforeTitle : t.projects.fallbackAfterTitle)}
+        </h5>
         <p className="simple-caption-desc">{currentImageInfo?.description}</p>
         <span className="simple-hint-text">
-          {isBefore ? 'Clique na setinha para ver DEPOIS →' : '← Clique na setinha para ver ANTES'}
+          {isBefore ? t.projects.hintToAfter : t.projects.hintToBefore}
         </span>
       </div>
     </div>
@@ -163,7 +164,7 @@ function BeforeAfterSimpleMobile({ beforeImage, afterImage }) {
 }
 
 // Componente Accordion/Dropbox para Mobile & Tablet
-function MethodologyAccordionItemMobile({ step, type, title, subtitle, content }) {
+function MethodologyAccordionItemMobile({ step, type, subtitle, content, t }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -178,7 +179,7 @@ function MethodologyAccordionItemMobile({ step, type, title, subtitle, content }
           <span className="methodology-step">{step}</span>
         </div>
         <div className="accordion-toggle-indicator">
-          <span className="toggle-label">{isOpen ? 'Ocultar' : 'Ver detalhes'}</span>
+          <span className="toggle-label">{isOpen ? t.projects.toggleHide : t.projects.toggleShow}</span>
           <span className="accordion-chevron-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <polyline points="6 9 12 15 18 9" />
@@ -198,10 +199,10 @@ function MethodologyAccordionItemMobile({ step, type, title, subtitle, content }
 }
 
 export default function ClientProjects({ onNavigate, targetServiceId, targetClientId }) {
+  const { t, clientsProjects } = useLanguage();
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [highlightedId, setHighlightedId] = useState(null);
 
-  // Efeito para rolar automaticamente até o serviço ou cliente alvo quando passado via navegação
   useEffect(() => {
     let timer;
     if (targetServiceId) {
@@ -229,9 +230,10 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
     };
   }, [targetServiceId, targetClientId]);
 
-  const filteredClients = selectedFilter === 'all'
-    ? clientsProjectsData
-    : clientsProjectsData.filter((c) => c.id === selectedFilter);
+  const filteredClients =
+    selectedFilter === 'all'
+      ? clientsProjects
+      : clientsProjects.filter((c) => c.id === selectedFilter);
 
   return (
     <div className="client-projects-page fade-in">
@@ -240,29 +242,29 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
         <div className="container">
           <div className="projects-hero-main">
             <h1 className="projects-page-title">
-              Projetos Realizados & Metodologia Técnica
+              {t.projects.heroTitle}
             </h1>
             <br />
             <p className="projects-page-lead">
-              Conheça os desafios reais enfrentados por nossos clientes e como a metodologia
-              estruturada da <strong>VG PROJETOS</strong> (Problema &rarr; Solução Técnica &rarr; Resultado)
-              garante precisão geométrica, conformidade normativa e zero retrabalho.
+              {t.projects.heroLeadPart1}
+              <strong>VG PROJETOS</strong>
+              {t.projects.heroLeadPart2}
             </p>
             <br />
           </div>
 
           {/* Barra de Filtro Rápido por Cliente - Apenas Ícones */}
           <div className="clients-filter-bar">
-            <span className="filter-label">Filtrar por Cliente:</span>
+            <span className="filter-label">{t.projects.filterLabel}</span>
             <div className="filter-chips">
               <button
                 type="button"
                 className={`filter-chip-all ${selectedFilter === 'all' ? 'active' : ''}`}
                 onClick={() => setSelectedFilter('all')}
               >
-                Todos
+                {t.projects.filterAll}
               </button>
-              {clientsProjectsData.map((client) => (
+              {clientsProjects.map((client) => (
                 <button
                   key={client.id}
                   type="button"
@@ -270,7 +272,11 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
                   onClick={() => setSelectedFilter(client.id)}
                   title={`${client.name} (${client.segment})`}
                 >
-                  <ClientLogo iconType={client.logoIcon} logoUrl={client.logoUrl} />
+                  <ClientLogo
+                    iconType={client.logoIcon}
+                    logoUrl={client.logoUrl}
+                    altText={t.carousel.logoAlt}
+                  />
                 </button>
               ))}
             </div>
@@ -291,7 +297,11 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
               <div className="client-group-header">
                 <div className="client-group-brand">
                   <div className="client-logo-box-30-card">
-                    <ClientLogo iconType={client.logoIcon} logoUrl={client.logoUrl} />
+                    <ClientLogo
+                      iconType={client.logoIcon}
+                      logoUrl={client.logoUrl}
+                      altText={t.carousel.logoAlt}
+                    />
                   </div>
                   <div className="client-group-info">
                     <h2 className="client-group-name">{client.name}</h2>
@@ -317,11 +327,10 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
                     id={`service-type-${project.serviceTypeId}`}
                     className={`service-case-study ${highlightedId === `service-type-${project.serviceTypeId}` ? 'highlight-pulse' : ''}`}
                   >
-                    {/* Header do Estudo de Caso */}
                     <div className="case-study-header">
                       <div className="case-study-title-area">
                         <span className="case-service-badge">
-                          Serviço: {project.serviceTypeName}
+                          {t.projects.servicePrefix} {project.serviceTypeName}
                         </span>
                         <h3 className="case-project-title">
                           {pIndex + 1}. {project.title}
@@ -331,26 +340,23 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
 
                     {/* --- DESKTOP ONLY: Metodologia em 3 Caixas Lado a Lado --- */}
                     <div className="methodology-grid methodology-desktop-only">
-                      {/* Coluna 1: Problema */}
                       <div className="methodology-card card-problem">
                         <div className="methodology-card-header">
-                          <span className="methodology-step">01. O Problema</span>
+                          <span className="methodology-step">{t.projects.desktopSteps.problem}</span>
                         </div>
                         <p className="methodology-text">{project.problem}</p>
                       </div>
 
-                      {/* Coluna 2: Minha Solução Técnica */}
                       <div className="methodology-card card-solution">
                         <div className="methodology-card-header">
-                          <span className="methodology-step">02. Solução Técnica</span>
+                          <span className="methodology-step">{t.projects.desktopSteps.solution}</span>
                         </div>
                         <p className="methodology-text">{project.technicalSolution}</p>
                       </div>
 
-                      {/* Coluna 3: Resultado */}
                       <div className="methodology-card card-result">
                         <div className="methodology-card-header">
-                          <span className="methodology-step">03. O Resultado</span>
+                          <span className="methodology-step">{t.projects.desktopSteps.result}</span>
                         </div>
                         <p className="methodology-text">{project.result}</p>
                       </div>
@@ -359,33 +365,33 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
                     {/* --- MOBILE & TABLET ONLY: Accordion / Dropbox --- */}
                     <div className="methodology-accordion-group methodology-mobile-only">
                       <MethodologyAccordionItemMobile
-                        step="01. Problema"
+                        step={t.projects.mobileSteps.problem}
                         type="problem"
-                        title="O Desafio Inicial"
-                        subtitle="Cenário Encontrado"
+                        subtitle={t.projects.mobileSteps.problemSub}
                         content={project.problem}
+                        t={t}
                       />
                       <MethodologyAccordionItemMobile
-                        step="02. Solução Técnica"
+                        step={t.projects.mobileSteps.solution}
                         type="solution"
-                        title="Engenharia Aplicada"
-                        subtitle="Metodologia & Execução"
+                        subtitle={t.projects.mobileSteps.solutionSub}
                         content={project.technicalSolution}
+                        t={t}
                       />
                       <MethodologyAccordionItemMobile
-                        step="03. Resultado"
+                        step={t.projects.mobileSteps.result}
                         type="result"
-                        title="Impacto & Eficiência"
-                        subtitle="Ganhos Obtidos"
+                        subtitle={t.projects.mobileSteps.resultSub}
                         content={project.result}
+                        t={t}
                       />
                     </div>
 
                     {/* Evidência Visual */}
                     <div className="case-study-images-section">
                       <div className="case-images-header">
-                        <h4>Evidência Visual - (Antes e Depois)</h4>
-                        <span className="case-images-note mobile-only-inline">Clique na setinha para alternar</span>
+                        <h4>{t.projects.visualEvidenceTitle}</h4>
+                        <span className="case-images-note mobile-only-inline">{t.projects.mobileSwitchNote}</span>
                       </div>
 
                       {/* --- DESKTOP ONLY: 2 Imagens Lado a Lado --- */}
@@ -393,10 +399,12 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
                         <ProjectImagePlaceholder
                           type="before"
                           imageInfo={project.images.before}
+                          t={t}
                         />
                         <ProjectImagePlaceholder
                           type="after"
                           imageInfo={project.images.after}
+                          t={t}
                         />
                       </div>
 
@@ -405,6 +413,7 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
                         <BeforeAfterSimpleMobile
                           beforeImage={project.images.before}
                           afterImage={project.images.after}
+                          t={t}
                         />
                       </div>
                     </div>
@@ -421,8 +430,8 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
         <div className="container">
           <div className="projects-cta-box">
             <div>
-              <h2>Quer implementar essa mesma precisão no seu projeto?</h2>
-              <p>Envie sua demanda técnica ou peça com necessidade de modelagem/detalhamento.</p>
+              <h2>{t.projects.ctaTitle}</h2>
+              <p>{t.projects.ctaDesc}</p>
             </div>
             <div className="projects-cta-actions">
               <button
@@ -430,14 +439,14 @@ export default function ClientProjects({ onNavigate, targetServiceId, targetClie
                 className="btn btn-secondary"
                 onClick={() => onNavigate('servicos')}
               >
-                Explorar Todos os Serviços
+                {t.projects.ctaExploreBtn}
               </button>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => onNavigate('contato')}
               >
-                Solicitar Orçamento Agora
+                {t.projects.ctaQuoteBtn}
               </button>
             </div>
           </div>

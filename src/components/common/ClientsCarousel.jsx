@@ -1,17 +1,36 @@
-import { clientsProjectsData } from '../../data/clientProjectsData';
+import { useLanguage } from '../../i18n/LanguageContext';
 import './ClientsCarousel.css';
 
 // Componente de Logotipo do Cliente (suporta imagem ou ícone SVG adaptável ao tema)
-export function ClientLogo({ iconType, logoUrl, className = '' }) {
-  const isImageFile = (src) => typeof src === 'string' && (src.includes('/') || src.endsWith('.jpg') || src.endsWith('.png') || src.endsWith('.jpeg') || src.endsWith('.svg') || src.endsWith('.webp'));
-  const imageSource = logoUrl || (isImageFile(iconType) ? (iconType.startsWith('/') ? iconType : `/${iconType}`) : null);
+export function ClientLogo({ iconType, logoUrl, className = '', altText = 'Logo Cliente' }) {
+  const isImageFile = (src) =>
+    typeof src === 'string' &&
+    (src.includes('/') ||
+      src.endsWith('.jpg') ||
+      src.endsWith('.png') ||
+      src.endsWith('.jpeg') ||
+      src.endsWith('.svg') ||
+      src.endsWith('.webp'));
+  const imageSource =
+    logoUrl || (isImageFile(iconType) ? (iconType.startsWith('/') ? iconType : `/${iconType}`) : null);
 
   if (imageSource) {
     return (
-      <div className={`client-logo-badge-30 ${className}`} style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', padding: 0 }}>
+      <div
+        className={`client-logo-badge-30 ${className}`}
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
+          padding: 0
+        }}
+      >
         <img
           src={imageSource}
-          alt="Logo Cliente"
+          alt={altText}
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
         />
       </div>
@@ -72,15 +91,19 @@ export function ClientLogo({ iconType, logoUrl, className = '' }) {
   };
 
   return (
-    <div className={`client-logo-badge-30 ${className}`} style={{ width: '30px', height: '30px', minWidth: '30px', minHeight: '30px' }}>
+    <div
+      className={`client-logo-badge-30 ${className}`}
+      style={{ width: '30px', height: '30px', minWidth: '30px', minHeight: '30px' }}
+    >
       {renderIcon()}
     </div>
   );
 }
 
 export default function ClientsCarousel({ onNavigate }) {
+  const { t, clientsProjects } = useLanguage();
   // Duplicamos a lista de clientes para criar o efeito contínuo infinito do carrossel
-  const duplicatedClients = [...clientsProjectsData, ...clientsProjectsData, ...clientsProjectsData];
+  const duplicatedClients = [...clientsProjects, ...clientsProjects, ...clientsProjects];
 
   const handleClientClick = (clientId) => {
     if (onNavigate) {
@@ -92,14 +115,12 @@ export default function ClientsCarousel({ onNavigate }) {
     <div className="clients-carousel-section">
       <div className="clients-carousel-header">
         <div className="clients-header-left">
-          <h3 className="clients-carousel-title">Empresas & Clientes Atendidos</h3>
-          <p className="clients-carousel-subtitle">
-            Veja os projetos, metodologia técnica aplicada e resultados entregues para cada cliente.
-          </p>
+          <h3 className="clients-carousel-title">{t.carousel.title}</h3>
+          <p className="clients-carousel-subtitle">{t.carousel.subtitle}</p>
         </div>
       </div>
 
-      {/* Faixa / Track do Carrossel de Logos 30x30 */}
+      {/* Faixa / Track do Carrossel de Logos */}
       <div className="clients-marquee-container">
         <div className="clients-marquee-track">
           {duplicatedClients.map((client, index) => (
@@ -107,12 +128,16 @@ export default function ClientsCarousel({ onNavigate }) {
               key={`${client.id}-${index}`}
               className="client-carousel-item-only-logo"
               onClick={() => handleClientClick(client.id)}
-              title={`Ver projetos executados para ${client.name}`}
+              title={`${t.carousel.itemTitlePrefix} ${client.name}`}
               role="button"
               tabIndex={0}
             >
               <div className="client-logo-box-30">
-                <ClientLogo iconType={client.logoIcon} logoUrl={client.logoUrl} />
+                <ClientLogo
+                  iconType={client.logoIcon}
+                  logoUrl={client.logoUrl}
+                  altText={t.carousel.logoAlt}
+                />
               </div>
             </div>
           ))}
@@ -120,7 +145,7 @@ export default function ClientsCarousel({ onNavigate }) {
       </div>
 
       <div className="clients-carousel-footer-note">
-        <span>Clique no logo de qualquer cliente para ver os detalhes técnicos, fotos Antes/Depois e resultados obtidos.</span>
+        <span>{t.carousel.footerNote}</span>
       </div>
     </div>
   );

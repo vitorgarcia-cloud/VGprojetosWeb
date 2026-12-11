@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import emailjs from '@emailjs/browser';
-import { companyData } from '../../data/companyData';
+import { useLanguage } from '../../i18n/LanguageContext';
 import './ContactForm.css';
 
-export default function ContactForm({ preselectedService }) {
+export default function ContactForm() {
+  const { t, company } = useLanguage();
+  const [selectedServiceIndex, setSelectedServiceIndex] = useState(0);
+
   const [formData, setFormData] = useState({
     nome: '',
     email: '',
     telefone: '',
-    servico: preselectedService || 'Modelagem 3D Paramétrica',
     detalhes: ''
   });
 
@@ -19,9 +21,16 @@ export default function ContactForm({ preselectedService }) {
     errorMessage: ''
   });
 
+  const currentServiceName =
+    t.contactForm.serviceOptions[selectedServiceIndex] || t.contactForm.serviceOptions[0];
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleServiceChange = (e) => {
+    setSelectedServiceIndex(Number(e.target.value));
   };
 
   const handleSubmit = async (e) => {
@@ -34,17 +43,16 @@ export default function ContactForm({ preselectedService }) {
 
     try {
       if (!serviceId || !templateId || !publicKey) {
-        throw new Error('Configurações de e-mail incompletas. Verifique o arquivo .env ou as variáveis de ambiente.');
+        throw new Error('CONFIG_ERROR');
       }
 
       const templateParams = {
         from_name: formData.nome,
         from_email: formData.email,
         phone: formData.telefone,
-        service: formData.servico,
+        service: currentServiceName,
         message: formData.detalhes,
-        to_email: companyData.email,
-        // Campos adicionais comuns para compatibilidade com templates do EmailJS
+        to_email: company.email,
         reply_to: formData.email,
         name: formData.nome,
         email: formData.email
@@ -60,27 +68,25 @@ export default function ContactForm({ preselectedService }) {
       });
     } catch (err) {
       console.error('Erro ao enviar e-mail via EmailJS:', err);
-      const detail = err?.text || err?.message || '';
+      const isConfigErr = err?.message === 'CONFIG_ERROR';
       setStatus({
         submitting: false,
         submitted: false,
         error: true,
-        errorMessage: detail.includes('Configurações')
-          ? detail
-          : 'Não foi possível enviar o formulário automaticamente no momento. Você pode entrar em contato direto pelo WhatsApp ou tentar novamente.'
+        errorMessage: isConfigErr ? t.contactForm.errorConfigMsg : t.contactForm.errorGenericMsg
       });
     }
   };
 
   const getWhatsAppQuickLink = () => {
     const text = encodeURIComponent(
-      `Olá VG Projetos!\n\n` +
-      `Gostaria de solicitar um orçamento:\n` +
-      `• Serviço: ${formData.servico}\n` +
-      `• Nome: ${formData.nome}\n` +
-      `• E-mail: ${formData.email}\n` +
-      `• Telefone: ${formData.telefone}\n` +
-      `• Detalhes: ${formData.detalhes || 'A combinar'}`
+      `${t.contactForm.waGreeting}\n\n` +
+        `${t.contactForm.waIntro}\n` +
+        `• ${t.contactForm.waService}: ${currentServiceName}\n` +
+        `• ${t.contactForm.waName}: ${formData.nome}\n` +
+        `• ${t.contactForm.waEmail}: ${formData.email}\n` +
+        `• ${t.contactForm.waPhone}: ${formData.telefone}\n` +
+        `• ${t.contactForm.waDetails}: ${formData.detalhes || t.contactForm.waToDiscuss}`
     );
     return `https://wa.me/5516988779241?text=${text}`;
   };
@@ -95,10 +101,11 @@ export default function ContactForm({ preselectedService }) {
               <path d="M8 12l3 3 5-5" stroke="#25D366" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          <h3>Solicitação Enviada com Sucesso!</h3>
+          <h3>{t.contactForm.successTitle}</h3>
           <p>
-            Seu pedido de orçamento foi encaminhado diretamente para <strong>{companyData.email}</strong>.
-            Nossa equipe técnica entrará em contato em breve.
+            {t.contactForm.successTextPart1}
+            <strong>{company.email}</strong>
+            {t.contactForm.successTextPart2}
           </p>
 
           <div className="form-success-actions">
@@ -108,7 +115,7 @@ export default function ContactForm({ preselectedService }) {
               rel="noopener noreferrer"
               className="btn btn-whatsapp-success"
             >
-              Agilizar pelo WhatsApp 
+              {t.contactForm.whatsappSpeedBtn}
             </a>
 
             <button
@@ -119,13 +126,13 @@ export default function ContactForm({ preselectedService }) {
                   nome: '',
                   email: '',
                   telefone: '',
-                  servico: 'Modelagem 3D Paramétrica',
                   detalhes: ''
                 });
+                setSelectedServiceIndex(0);
                 setStatus({ submitting: false, submitted: false, error: false, errorMessage: '' });
               }}
             >
-              Enviar Outra Mensagem
+              {t.contactForm.sendAnotherBtn}
             </button>
           </div>
         </div>
@@ -141,20 +148,20 @@ export default function ContactForm({ preselectedService }) {
                   rel="noopener noreferrer"
                   className="btn btn-primary btn-sm"
                 >
-                  Enviar via WhatsApp Agora
+                  {t.contactForm.sendWhatsappNowBtn}
                 </a>
               </div>
             </div>
           )}
 
           <div className="form-group">
-            <label htmlFor="nome">Nome Completo / Empresa *</label>
+            <label htmlFor="nome">{t.contactForm.nameLabel}</label>
             <input
               type="text"
               id="nome"
               name="nome"
               required
-              placeholder="Ex: João Silva ou Metalúrgica ABC"
+              placeholder={t.contactForm.namePlaceholder}
               value={formData.nome}
               onChange={handleChange}
             />
@@ -162,25 +169,25 @@ export default function ContactForm({ preselectedService }) {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="email">E-mail Corporativo *</label>
+              <label htmlFor="email">{t.contactForm.emailLabel}</label>
               <input
                 type="email"
                 id="email"
                 name="email"
                 required
-                placeholder="seu.email@empresa.com"
+                placeholder={t.contactForm.emailPlaceholder}
                 value={formData.email}
                 onChange={handleChange}
               />
             </div>
             <div className="form-group">
-              <label htmlFor="telefone">Telefone / WhatsApp *</label>
+              <label htmlFor="telefone">{t.contactForm.phoneLabel}</label>
               <input
                 type="tel"
                 id="telefone"
                 name="telefone"
                 required
-                placeholder="(16) 99123-0101"
+                placeholder={t.contactForm.phonePlaceholder}
                 value={formData.telefone}
                 onChange={handleChange}
               />
@@ -188,32 +195,29 @@ export default function ContactForm({ preselectedService }) {
           </div>
 
           <div className="form-group">
-            <label htmlFor="servico">Tipo de Serviço de Interesse</label>
+            <label htmlFor="servico">{t.contactForm.serviceLabel}</label>
             <select
               id="servico"
               name="servico"
-              value={formData.servico}
-              onChange={handleChange}
+              value={selectedServiceIndex}
+              onChange={handleServiceChange}
             >
-              <option value="Modelagem 3D Paramétrica">Modelagem 3D Paramétrica</option>
-              <option value="Detalhamento Técnico 2D (Fabricação)">Detalhamento Técnico 2D (Fabricação)</option>
-              <option value="Projetos Estruturais & Caldeiraria">Projetos Estruturais & Caldeiraria</option>
-              <option value="Renderização Fotorrealista">Renderização Fotorrealista</option>
-              <option value="Engenharia Reversa">Engenharia Reversa</option>
-              <option value="Detalhamento para Usinagem CNC / Laser">Detalhamento para Usinagem CNC / Laser</option>
-              <option value="Conversão & Compatibilização CAD">Conversão & Compatibilização CAD</option>
-              <option value="Outro / Projeto Especial">Outro / Projeto Especial</option>
+              {t.contactForm.serviceOptions.map((optionLabel, idx) => (
+                <option key={idx} value={idx}>
+                  {optionLabel}
+                </option>
+              ))}
             </select>
           </div>
 
           <div className="form-group">
-            <label htmlFor="detalhes">Descrição do Projeto & Prazos *</label>
+            <label htmlFor="detalhes">{t.contactForm.detailsLabel}</label>
             <textarea
               id="detalhes"
               name="detalhes"
               rows="4"
               required
-              placeholder="Descreva brevemente sua necessidade, quantidade de peças, formatos necessários (STEP, DWG, SLDPRT) ou prazos..."
+              placeholder={t.contactForm.detailsPlaceholder}
               value={formData.detalhes}
               onChange={handleChange}
             ></textarea>
@@ -224,7 +228,7 @@ export default function ContactForm({ preselectedService }) {
             className="btn btn-primary btn-submit-form"
             disabled={status.submitting}
           >
-            {status.submitting ? 'Enviando Proposta...' : 'Enviar Solicitação de Orçamento'}
+            {status.submitting ? t.contactForm.submittingBtn : t.contactForm.submitBtn}
           </button>
         </form>
       )}

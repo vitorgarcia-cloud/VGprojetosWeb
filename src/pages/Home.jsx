@@ -1,10 +1,10 @@
-import { companyData } from '../data/companyData';
-import { servicesData } from '../data/servicesData';
+import { useLanguage } from '../i18n/LanguageContext';
 import ServiceCard from '../components/common/ServiceCard';
 import './Home.css';
 
 export default function Home({ onNavigate }) {
-  const featuredServices = servicesData.slice(0, 4);
+  const { t, services } = useLanguage();
+  const featuredServices = services.slice(0, 4);
 
   return (
     <div className="home-page fade-in">
@@ -15,11 +15,11 @@ export default function Home({ onNavigate }) {
           {/* Topo do Hero: Título e Descrição */}
           <div className="hero-top-content">
             <h1 className="hero-title">
-              Modelagem 3D e Detalhamento Técnico para Projetos
+              {t.home.heroTitle}
             </h1>
 
             <p className="hero-description">
-              {companyData.shortDescription} Transformamos ideias em soluções reais!
+              {t.home.heroDescription}
             </p>
           </div>
 
@@ -30,14 +30,14 @@ export default function Home({ onNavigate }) {
               className="btn btn-primary btn-hero-lg"
               onClick={() => onNavigate('contato')}
             >
-              Faça seu Orçamento
+              {t.home.ctaPrimary}
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-hero-lg"
               onClick={() => onNavigate('servicos')}
             >
-              Saiba Mais
+              {t.home.ctaSecondary}
             </button>
           </div>
 
@@ -49,14 +49,14 @@ export default function Home({ onNavigate }) {
         <div className="container">
           <div className="section-header-row">
             <div>
-              <h2 className="section-title">Especialidades Técnicas</h2>
+              <h2 className="section-title">{t.home.specialtiesTitle}</h2>
             </div>
             <button
               type="button"
               className="btn btn-secondary"
               onClick={() => onNavigate('servicos')}
             >
-              Ver Todos os Serviços &rarr;
+              {t.home.viewAllServices} &rarr;
             </button>
           </div>
 
@@ -73,22 +73,20 @@ export default function Home({ onNavigate }) {
         </div>
       </section>
 
-      {/* Gradiente Interligando a Prévia de Serviços e a CTA */}
-
       {/* Banner de Chamada para Ação Intermediário */}
       <section className="home-cta-section">
         <div className="container">
           <div className="cta-box">
             <div className="cta-box-text">
-              <h2>Precisa de um projeto executivo com rigor dimensional?</h2>
-              <p>Envie suas especificações técnicas e receba uma proposta detalhada para seu projeto.</p>
+              <h2>{t.home.ctaBoxTitle}</h2>
+              <p>{t.home.ctaBoxDesc}</p>
             </div>
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => onNavigate('contato')}
             >
-              Solicitar Proposta Agora
+              {t.home.ctaBoxBtn}
             </button>
           </div>
         </div>
